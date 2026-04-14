@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Experiment outputs (kept locally via expN/ snapshots)
+Figure_3/exp*/
+Figure_4/exp*/
+Figure_5/exp*/
+
+# PDFs (assignment handouts/papers)
+*.pdf
+
+# OS / editor noise
+Thumbs.db
+Desktop.ini
+
