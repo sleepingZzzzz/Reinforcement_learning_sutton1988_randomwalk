@@ -59,7 +59,9 @@ def _to_jsonable(obj: Any) -> Any:
     if obj is None:
         return None
     if is_dataclass(obj):
-        return asdict(obj)
+        # asdict() may still contain non-JSON-native values (e.g., numpy arrays).
+        # Recursively convert the resulting structure.
+        return _to_jsonable(asdict(obj))
     if isinstance(obj, Path):
         return str(obj)
     if isinstance(obj, (str, int, float, bool)):

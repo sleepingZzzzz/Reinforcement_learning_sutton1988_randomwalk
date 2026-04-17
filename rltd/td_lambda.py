@@ -23,8 +23,9 @@ def td_lambda_on_episode(
     *,
     alpha: float,
     lam: float,
+    update: str = "online",
 ) -> np.ndarray:
-    """Backward-view TD(lambda) with accumulating traces for the random-walk prediction task.
+    """Backward-view TD(lambda) with *replacing* eligibility traces for the random-walk prediction task.
 
     Notes:
     - This is a clean baseline implementation; if you later discover Sutton's protocol differs
@@ -32,8 +33,12 @@ def td_lambda_on_episode(
       notebooks consistent.
     """
 
+    if update not in ("online", "sequence"):
+        raise ValueError("update must be 'online' (per-transition) or 'sequence' (update after sequence)")
+
     w = w.copy()
     e = np.zeros_like(w)
+    dw = np.zeros_like(w)  # used for update='sequence'
 
     for t in range(len(episode_states) - 1):
         s_t = episode_states[t]
@@ -43,11 +48,22 @@ def td_lambda_on_episode(
         p_tp1 = P_of_state(w, s_tp1)
         delta = p_tp1 - p_t
 
+        # Replacing traces: if a feature is visited again, its trace is set to 1
+        # (rather than accumulating visit counts). This matches Sutton's random-walk
+        # Figure 4 behavior and avoids trace-growth-induced instability at λ≈1.
         e *= lam
         if s_t not in (0, 6):
-            e[s_t - 1] += 1.0
+            e[s_t - 1] = 1.0
 
-        w += alpha * delta * e
+        if update == "online":
+            w += alpha * delta * e
+        else:
+            # Sutton Figure 4 protocol: accumulate weight changes over a sequence,
+            # then apply after the complete sequence presentation.
+            dw += alpha * delta * e
+
+    if update == "sequence":
+        w += dw
 
     return w
 

@@ -1,0 +1,14 @@
+name: RL_P1
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - numpy
+  - matplotlib
+  - jupyterlab
+  - ipykernel
+  - pip:
+      # Keep pip section for future additions if needed.
+      - tqdm
+
