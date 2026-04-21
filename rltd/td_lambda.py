@@ -23,9 +23,9 @@ def td_lambda_on_episode(
     *,
     alpha: float,
     lam: float,
-    update: str = "online",
+    update: str = "sequence",
 ) -> np.ndarray:
-    """Backward-view TD(lambda) with *replacing* eligibility traces for the random-walk prediction task.
+    """Backward-view TD(lambda) with accumulating eligibility traces for the random-walk prediction task.
 
     Notes:
     - This is a clean baseline implementation; if you later discover Sutton's protocol differs
@@ -48,12 +48,9 @@ def td_lambda_on_episode(
         p_tp1 = P_of_state(w, s_tp1)
         delta = p_tp1 - p_t
 
-        # Replacing traces: if a feature is visited again, its trace is set to 1
-        # (rather than accumulating visit counts). This matches Sutton's random-walk
-        # Figure 4 behavior and avoids trace-growth-induced instability at λ≈1.
         e *= lam
         if s_t not in (0, 6):
-            e[s_t - 1] = 1.0
+            e[s_t - 1] += 1.0
 
         if update == "online":
             w += alpha * delta * e
