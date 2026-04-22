@@ -20,8 +20,10 @@ Figure_5/exp*/
 
 *.npz
 *.png
+*.zip
 
 # OS / editor noise
 Thumbs.db
 Desktop.ini
 
+NeurReps_2024_Template
