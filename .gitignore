@@ -18,6 +18,9 @@ Figure_5/exp*/
 # PDFs (assignment handouts/papers)
 *.pdf
 
+*.npz
+*.png
+
 # OS / editor noise
 Thumbs.db
 Desktop.ini
