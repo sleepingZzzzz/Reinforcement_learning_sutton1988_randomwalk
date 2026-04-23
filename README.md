@@ -6,6 +6,7 @@ This repository replicates Sutton (1988) Figures **3**, **4**, and **5** for TD(
 - **Runnable code (submission entrypoint)**: `src/` (run `.py` files directly)
 - **Original notebooks + experiment records**: `Records/` (for traceability only; not required to run)
 - **Reference images (Sutton figures)**: `sutton_picture/`
+- **Detailed pitfalls log**: `pitfall.md`
 
 > Note: In the final submission folder, we keep only `NeurReps_2024_Template/`, `Records/`, `src/`, and `sutton_picture/`.
 
