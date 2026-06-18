@@ -10,9 +10,6 @@ prediction task described in Sutton (1988).  Supports two update modes:
 
 Terminal predictions are treated as boundary conditions: P(A)=0, P(G)=1,
 following the convention P_{m+1} = z in the original paper (Eq. 4).
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

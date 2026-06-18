@@ -8,9 +8,6 @@ from the Figure 4 protocol where each training set is presented only once.
 The convergence loop uses an adaptive learning-rate mechanism that detects
 divergence (|w| explosion) and oscillation (|Δw| stalling), automatically
 halving α when either occurs.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

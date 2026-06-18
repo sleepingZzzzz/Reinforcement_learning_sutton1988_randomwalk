@@ -4,9 +4,6 @@ Runs the Figure 3 convergence protocol across independent random seeds
 (default 100), aggregates mean ± std of the converged RMS error, and
 produces curve plots with error bands.  Results are saved to
 results/multi_seeds/.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

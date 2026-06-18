@@ -2,9 +2,6 @@
 
 Plots the best-α RMS error as a function of λ, reproducing Sutton (1988)
 Figure 5.  Shared by both Figure_5.py and Figure_5_rapid.py.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

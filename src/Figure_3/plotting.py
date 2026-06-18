@@ -3,9 +3,6 @@
 Plots the converged RMS error as a function of λ with an optional ±1 std
 error band and a Widrow-Hoff (λ=1) baseline.  Shared by both Figure_3.py
 and Figure_3_seeds.py.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

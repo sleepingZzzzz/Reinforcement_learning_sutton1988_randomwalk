@@ -27,4 +27,14 @@ Thumbs.db
 Desktop.ini
 
 NeurReps_2024_Template
+NeurReps_2024_Template - 副本
 delete
+
+# Editor / IDE
+.cursor
+.vscode
+
+# Submission copies / archives
+submit
+submit.zip
+Project_1_TD_Lambda.pdf

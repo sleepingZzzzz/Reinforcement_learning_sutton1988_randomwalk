@@ -4,9 +4,6 @@ Runs the Figure 4 protocol across independent random seeds (default 100),
 aggregates mean ± std of the RMS error, produces curve plots with error
 bands, a seed-sensitivity heatmap, and computes the full 11-λ grid
 needed by Figure 5.  All artefacts are saved to results/.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

@@ -3,9 +3,6 @@
 Single-seed entry point: loads the shared config, trains TD(λ) to
 convergence on each training set for every λ, and plots the converged
 RMS error curve.  Results are saved to results/one_seed/.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

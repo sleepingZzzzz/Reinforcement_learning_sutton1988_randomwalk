@@ -7,9 +7,6 @@ Figure notebook:
   * Serialisation of dataclass configs to JSON, numpy arrays to .npz,
     and matplotlib figures to PNG.
   * Notebook file copying for reproducible snapshots.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

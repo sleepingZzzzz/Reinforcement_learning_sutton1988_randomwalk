@@ -4,9 +4,6 @@ This package centralizes the core algorithm, environment, and evaluation
 logic used by the Figure 3/4/5 notebooks.  Keeping the implementation in
 one place ensures that all three experiments stay consistent as the code
 evolves across iterations.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from .random_walk import generate_random_walk_episode, true_values_B_to_F

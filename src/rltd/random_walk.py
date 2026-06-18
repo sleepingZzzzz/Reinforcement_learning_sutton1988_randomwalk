@@ -5,9 +5,6 @@ boundaries at A (outcome z=0) and G (outcome z=1).  Every episode starts
 from the centre state D(3) and transitions left or right with equal
 probability 0.5.  Also provides the closed-form true values for states
 B–F, i.e. v*(s) = s/6.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

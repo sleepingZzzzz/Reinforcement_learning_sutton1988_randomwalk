@@ -3,9 +3,6 @@
 Provides config loading, the (λ, α) grid evaluation kernel (same protocol
 as Figure 4 but with the full 11-point λ grid), and the best-α extraction
 routine that converts a Figure 4-style error matrix into the Figure 5 curve.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

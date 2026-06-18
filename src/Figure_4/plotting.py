@@ -3,9 +3,6 @@
 Provides paper-style curve plots (with optional ±1 std error bands for
 multi-seed runs) and error / sensitivity heatmaps.  Shared by both
 Figure_4.py and Figure_4_seeds.py.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

@@ -4,9 +4,6 @@ Provides the shared computation kernel used by both single-seed (Figure_4.py)
 and multi-seed (Figure_4_seeds.py) experiments: JSON config loading,
 training-set generation, (λ, α) grid evaluation, and the 11-λ completion
 routine for Figure 5.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

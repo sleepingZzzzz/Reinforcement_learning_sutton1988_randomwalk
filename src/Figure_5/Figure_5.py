@@ -3,9 +3,6 @@
 Independently computes the full (λ, α) error grid with the 11-point λ grid,
 extracts the best-α RMS error for each λ, and plots the Figure 5 curve.
 Does not depend on any pre-computed Figure 4 data.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

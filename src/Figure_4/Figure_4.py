@@ -3,9 +3,6 @@
 Single-seed entry point: loads the shared config, runs the (λ, α) grid
 experiment once, generates a heatmap and paper-style curve plots, and
 saves all artefacts to results/.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations

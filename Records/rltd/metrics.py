@@ -3,9 +3,6 @@
 Computes the root-mean-square (RMS) error between learned weight vector w
 and the true state values over the five non-terminal states B–F, which is
 the primary performance measure used in Sutton (1988) Figures 3–5.
-
-Author:  Xiangyun Xiao
-Course:  084100251 Reinforcement Learning, Spring 2026
 """
 
 from __future__ import annotations
