@@ -1,0 +1,30 @@
+{
+  "created_utc": "2026-11-30T13:52:43.831109+00:00",
+  "requested_seeds": [
+    2
+  ],
+  "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 16:36:12) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.4.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "git_commit": "030e4d4478f7d7a9fd43007d805a8997e3b41b0f",
+  "git_status": "M src/Figure_3/Figure_3.py\n M src/Figure_3/Figure_3_seeds.py\n M src/Figure_3/config.json\n M src/Figure_3/experiment.py\n?? .log/\n?? Formatting_Instructions_For_NeurIPS_2026/\n?? src/Figure_3/results/\n?? tests/",
+  "source_sha256": {
+    "src/Figure_3/experiment.py": "6518689a909119dbf95817f626472488e60432fa5f4bc827ea466ca4415fcb68",
+    "src/Figure_3/Figure_3.py": "8e225a320230b99ad2edbd4f6931bd6aa9b02144c5ffaec2c90ca9de3fca2137",
+    "src/Figure_3/Figure_3_seeds.py": "b5250a847c1004ac392b2528b25ca9f641d16d12246c1611249ba9df777aa401",
+    "src/Figure_3/plotting.py": "8285d9522e48809291b79bb60c4e10468150e4e7d53c3cd3220f4d2ea3e8574a",
+    "src/rltd/__init__.py": "d9c12f7343fe1fe6dcdf60b0f35aab2fb6632aaa98c09b834c5b09c127b4b264",
+    "src/rltd/metrics.py": "8bc1749803d222816492a5dd31a97cc060f62e0536ac3cef540eca4bd22deda9",
+    "src/rltd/random_walk.py": "fbfd35bfbf24f32f271f470b86c2621c5b2d4ec3b927cd6883665357a29e3b68",
+    "src/rltd/runlog.py": "46bd579deb859d2da4d35b2393f5d5e8f84d7879263d9d666d226101775623a6",
+    "src/rltd/td_lambda.py": "3c6f4de8334d9b849c56b361c9745e8af6aeec6b6132519c0cb031cf638456ec"
+  },
+  "residual_definition": "max(abs(sum_over_episodes_and_transitions(delta * trace)))",
+  "array_axes": [
+    "seed",
+    "lambda",
+    "training_set",
+    "state (weights only)"
+  ],
+  "aggregation": "mean of per-training-set RMS; invalid lambda rows are NaN"
+}

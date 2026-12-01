@@ -1,0 +1,28 @@
+{
+  "all_seeds_finished": true,
+  "complete": true,
+  "completed_seeds": [
+    2
+  ],
+  "requested_seeds": [
+    2
+  ],
+  "status_counts": {
+    "converged": 1100
+  },
+  "converged_sets_per_seed_lambda": [
+    [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ]
+  ]
+}

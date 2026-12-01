@@ -1,0 +1,69 @@
+{
+  "scope": {
+    "seeds": [
+      2,
+      7
+    ],
+    "sets_per_seed": 12,
+    "sequences_per_set": 10,
+    "lambdas": [
+      0.0,
+      0.3,
+      0.8,
+      1.0
+    ]
+  },
+  "paired_cases": 96,
+  "all_new_converged": true,
+  "max_old_new_rms_difference": 1.95877327371502e-05,
+  "max_old_direct_weight_gap": 2.7052163587337752e-05,
+  "max_new_direct_weight_gap": 4.6594227626206575e-07,
+  "max_endpoint_gap": 1.1102230246251565e-16,
+  "max_direct_residual": 1.111610803405938e-14,
+  "new_backoffs_total": 1,
+  "rank_counts": {
+    "5": 96
+  },
+  "by_lambda": [
+    {
+      "lambda": 0.0,
+      "old_mean_rms": 0.11110559482188444,
+      "new_mean_rms": 0.11111043808473593,
+      "direct_mean_rms": 0.11111058752246361,
+      "direct_pooled_rms": 0.12819803140487024,
+      "max_new_residual": 9.978978684488382e-07
+    },
+    {
+      "lambda": 0.3,
+      "old_mean_rms": 0.11063134530980971,
+      "new_mean_rms": 0.1106337625919193,
+      "direct_mean_rms": 0.11063383837151813,
+      "direct_pooled_rms": 0.12841314578981652,
+      "max_new_residual": 9.92365375659856e-07
+    },
+    {
+      "lambda": 0.8,
+      "old_mean_rms": 0.12585791036312657,
+      "new_mean_rms": 0.12585833290852208,
+      "direct_mean_rms": 0.1258583478257974,
+      "direct_pooled_rms": 0.14139987643767268,
+      "max_new_residual": 9.980533351439114e-07
+    },
+    {
+      "lambda": 1.0,
+      "old_mean_rms": 0.18034344207434092,
+      "new_mean_rms": 0.18034353349315668,
+      "direct_mean_rms": 0.18034353730868594,
+      "direct_pooled_rms": 0.19520744269007617,
+      "max_new_residual": 9.822044261253993e-07
+    }
+  ],
+  "tiny_alpha": {
+    "old_epochs": 1,
+    "old_residual": 0.49999999949999996,
+    "new_status": "max_epochs",
+    "new_epochs": 3,
+    "new_residual": 0.4999999984999999
+  },
+  "elapsed_seconds": 2.9754370000446215
+}
