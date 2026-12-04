@@ -1,0 +1,26 @@
+{
+  "figure": 3,
+  "run": "run_20261130T135243_826660Z",
+  "seeds": [
+    2
+  ],
+  "selected_utc": "2026-12-02T10:15:15.615160+00:00",
+  "files": {
+    "artifacts.npz": "88bf9b5e0531d950464229f999073e6824f3aaf6da00239cad20dbda6b3ed3c7",
+    "config.json": "45c6093b476d74f3fb6340eb2aa5a06732aadc950bdcdb6d0877d18468357b29",
+    "figure3.png": "2e71f8f5acc32963f097f23ad7742453e82ca99ab320fe8c99a876b3c3ee9c56",
+    "metadata.json": "5449691dac4d742be3f3e31cfd4ae4e0b9c0dc8f6a52eeb4d5e87585a923271f",
+    "source/src/Figure_3/experiment.py": "6518689a909119dbf95817f626472488e60432fa5f4bc827ea466ca4415fcb68",
+    "source/src/Figure_3/Figure_3.py": "8e225a320230b99ad2edbd4f6931bd6aa9b02144c5ffaec2c90ca9de3fca2137",
+    "source/src/Figure_3/Figure_3_seeds.py": "b5250a847c1004ac392b2528b25ca9f641d16d12246c1611249ba9df777aa401",
+    "source/src/Figure_3/plotting.py": "8285d9522e48809291b79bb60c4e10468150e4e7d53c3cd3220f4d2ea3e8574a",
+    "source/src/rltd/__init__.py": "d9c12f7343fe1fe6dcdf60b0f35aab2fb6632aaa98c09b834c5b09c127b4b264",
+    "source/src/rltd/metrics.py": "8bc1749803d222816492a5dd31a97cc060f62e0536ac3cef540eca4bd22deda9",
+    "source/src/rltd/random_walk.py": "fbfd35bfbf24f32f271f470b86c2621c5b2d4ec3b927cd6883665357a29e3b68",
+    "source/src/rltd/runlog.py": "46bd579deb859d2da4d35b2393f5d5e8f84d7879263d9d666d226101775623a6",
+    "source/src/rltd/td_lambda.py": "3c6f4de8334d9b849c56b361c9745e8af6aeec6b6132519c0cb031cf638456ec",
+    "summary.json": "70e0c190384a758227b943bcc403bd27d7ba0c9f539e06154819d0ad766f130a",
+    "training_sets.json": "ff9a42d2cc3e42f1437568549b2e09e1d94938feb4410b4d59bb0cc737e25a82"
+  },
+  "plots": "."
+}
