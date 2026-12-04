@@ -42,15 +42,38 @@ def load_config(config_path: str | Path) -> dict:
     cfg["alpha_grid"] = np.asarray(cfg["alpha_grid"], dtype=float)
     cfg["lambda_grid"] = np.asarray(cfg["lambda_grid"], dtype=float)
     cfg["seeds"] = list(range(cfg["n_seeds"]))
-
+    validate_config(cfg)
     return cfg
+
+
+def validate_config(cfg):
+    for name in ("n_sets", "sequences_per_set", "n_seeds"):
+        if not isinstance(cfg[name], int) or cfg[name] < 1:
+            raise ValueError(f"{name} must be a positive integer")
+    if not np.isfinite(cfg["w_init"]):
+        raise ValueError("w_init must be finite")
+    for name in ("lambda_grid", "alpha_grid"):
+        grid = np.asarray(cfg[name], dtype=float)
+        if grid.ndim != 1 or not len(grid) or not np.all(np.isfinite(grid)):
+            raise ValueError(f"{name} must be a nonempty finite vector")
+        if np.any(grid < 0) or (name == "lambda_grid" and np.any(grid > 1)):
+            raise ValueError(f"Invalid {name} range")
+        if any(np.any(np.isclose(grid[i + 1:], v, atol=1e-9, rtol=0))
+               for i, v in enumerate(grid)):
+            raise ValueError(f"{name} contains duplicate coordinates")
+
+
+def make_training_sets(seed, cfg):
+    rng = np.random.default_rng(seed)
+    return [[rltd.generate_random_walk_episode(rng)
+             for _ in range(cfg["sequences_per_set"])] for _ in range(cfg["n_sets"])]
 
 
 # ---------------------------------------------------------------------------
 # Core experiment (single seed)
 # ---------------------------------------------------------------------------
 def run_figure4_grid(
-    seed: int, cfg: dict
+    seed: int, cfg: dict, *, training_sets=None
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Run the Figure 4 protocol for one RNG seed.
 
@@ -60,16 +83,15 @@ def run_figure4_grid(
 
     Returns (L, A, E) where E[i_lam, j_alpha] is the averaged RMS error.
     """
-    rng = np.random.default_rng(seed)
+    validate_config(cfg)
     A = np.asarray(cfg["alpha_grid"], dtype=float)
     L = np.asarray(cfg["lambda_grid"], dtype=float)
     w_init = float(cfg["w_init"])
     E = np.zeros((len(L), len(A)), dtype=float)
 
-    sets = [
-        [rltd.generate_random_walk_episode(rng) for _ in range(cfg["sequences_per_set"])]
-        for _ in range(cfg["n_sets"])
-    ]
+    sets = make_training_sets(seed, cfg) if training_sets is None else training_sets
+    if len(sets) != cfg["n_sets"] or any(len(s) != cfg["sequences_per_set"] for s in sets):
+        raise ValueError("Training sets do not match the configuration")
 
     for i_lam, lam in enumerate(L):
         for j_a, alpha in enumerate(A):
@@ -101,18 +123,27 @@ def compute_full_lambda_grid(
     Reuses rows already present in *E_mean* and only computes the missing λ
     values by re-running the experiment across all *seeds*.
     """
+    L, A, E_mean = np.asarray(L), np.asarray(A), np.asarray(E_mean)
+    validate_config(dict(cfg, lambda_grid=L, alpha_grid=A))
+    if E_mean.shape != (len(L), len(A)) or not np.all(np.isfinite(E_mean)):
+        raise ValueError("Mean errors must be finite and match the grid")
+    if not len(seeds):
+        raise ValueError("At least one seed is required")
     L_full = np.linspace(0.0, 1.0, 11)
     L_missing = np.array(
         [lam for lam in L_full if not np.any(np.abs(L - lam) < 1e-9)]
     )
 
     if len(L_missing) == 0:
-        return L_full, E_mean
+        order = [np.flatnonzero(np.isclose(L, lam, atol=1e-9, rtol=0))[0]
+                 for lam in L_full]
+        return L_full, E_mean[order]
 
     print(f"Computing {len(L_missing)} missing λ values: {L_missing}")
 
     cfg_miss = dict(cfg)
     cfg_miss["lambda_grid"] = L_missing
+    cfg_miss["alpha_grid"] = A
 
     Es_missing = []
     for seed in seeds:
@@ -134,3 +165,24 @@ def compute_full_lambda_grid(
             E_mean_full[i, :] = E_mean_missing[idx_miss[0], :]
 
     return L_full, E_mean_full
+
+
+def compute_full_lambda_samples(seeds, cfg, L, A, Es):
+    """Complete the grid without discarding per-seed errors or recomputing rows."""
+    L, A, Es = np.asarray(L), np.asarray(A), np.asarray(Es)
+    check = dict(cfg, lambda_grid=L, alpha_grid=A)
+    validate_config(check)
+    if Es.shape != (len(seeds), len(L), len(A)) or not np.all(np.isfinite(Es)):
+        raise ValueError("Per-seed errors must be finite and match seeds and grid")
+    full = np.linspace(0, 1, 11)
+    missing = np.array([v for v in full if not np.any(np.isclose(L, v, atol=1e-9, rtol=0))])
+    extra = None
+    if len(missing):
+        extra_cfg = dict(cfg, lambda_grid=missing, alpha_grid=A)
+        extra = np.stack([run_figure4_grid(seed, extra_cfg)[2] for seed in seeds])
+    completed = np.empty((len(seeds), len(full), len(A)))
+    for i, lam in enumerate(full):
+        match = np.flatnonzero(np.isclose(L, lam, atol=1e-9, rtol=0))
+        completed[:, i] = (Es[:, match[0]] if len(match) else
+                           extra[:, np.flatnonzero(np.isclose(missing, lam, atol=1e-9, rtol=0))[0]])
+    return full, completed

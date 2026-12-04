@@ -14,8 +14,12 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import hashlib
+import platform
+import subprocess
+import sys
 from dataclasses import asdict, is_dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -103,4 +107,37 @@ def save_figure(run_dir: Path, fig, *, stem: str, fmt: str = "png", dpi: int = 2
     path = run_dir / f"{stem}.{fmt}"
     fig.savefig(path, dpi=dpi, bbox_inches="tight")
     return path
+
+
+def create_experiment_run(parent: Path, cfg: dict, seeds, figure: int) -> Path:
+    """Create an isolated run with configuration and execution provenance."""
+    run = make_run_dir(parent, run_id=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ"))
+    save_config_json(run, cfg)
+    root = Path(__file__).resolve().parents[2]
+    sources = (sorted((root / "src" / f"Figure_{figure}").glob("*.py"))
+               + sorted((root / "src" / "rltd").glob("*.py")))
+    hashes = {}
+    for source in sources:
+        relative = source.relative_to(root)
+        data = source.read_bytes()
+        target = run / "source" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        hashes[relative.as_posix()] = hashlib.sha256(data).hexdigest()
+    def git_read(*args):
+        try:
+            return subprocess.run(["git", "-C", str(root), *args], check=True,
+                                  capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return None
+    save_config_json(run, {
+        "figure": figure, "requested_seeds": list(seeds),
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "python": sys.version, "numpy": np.__version__, "platform": platform.platform(),
+        "git_commit": git_read("rev-parse", "HEAD"), "git_status": git_read("status", "--porcelain"),
+        "source_sha256": hashes,
+        "aggregation": "mean of per-training-set RMS; mean/std across seeds",
+    }, filename="metadata.json")
+    return run
 

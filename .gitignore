@@ -40,3 +40,22 @@ submit.zip
 Project_1_TD_Lambda.pdf
 
 .log
+
+# New working runs and redraws remain local until explicitly promoted.
+/Records/Figure_3/one_seed/
+/Records/Figure_3/multi_seeds/
+/Records/Figure_3/plots/
+/Records/Figure_4/one_seed/
+/Records/Figure_4/multi_seeds/
+/Records/Figure_4/plots/
+
+# Selected runs retain their numerical artifacts and figures in Git.
+!/src/Figure_3/results/one_seed/run_*/**/*.npz
+!/src/Figure_3/results/one_seed/run_*/**/*.png
+!/src/Figure_3/results/multi_seeds/run_*/**/*.npz
+!/src/Figure_3/results/multi_seeds/run_*/**/*.png
+!/src/Figure_4/results/one_seed/run_*/**/*.npz
+!/src/Figure_4/results/one_seed/run_*/**/*.png
+!/src/Figure_4/results/multi_seeds/run_*/**/*.npz
+!/src/Figure_4/results/multi_seeds/run_*/**/*.png
+.figure4_test_*/
