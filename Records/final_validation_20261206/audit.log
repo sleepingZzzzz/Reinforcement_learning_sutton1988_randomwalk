@@ -1,0 +1,317 @@
+Independent forward-return audit: 10/100 seeds
+Independent forward-return audit: 20/100 seeds
+Independent forward-return audit: 30/100 seeds
+Independent forward-return audit: 40/100 seeds
+Independent forward-return audit: 50/100 seeds
+Independent forward-return audit: 60/100 seeds
+Independent forward-return audit: 70/100 seeds
+Independent forward-return audit: 80/100 seeds
+Independent forward-return audit: 90/100 seeds
+Independent forward-return audit: 100/100 seeds
+{
+  "started_utc": "2026-12-06T03:57:53.519893+00:00",
+  "status": "passed",
+  "runs": {
+    "figure3_single": "src/Figure_3/results/one_seed/run_20261130T135243_826660Z",
+    "figure4_single": "src/Figure_4/results/one_seed/run_20261205T012608_537544Z",
+    "figure5_single": "Records/Figure_5/one_seed/run_20261206T024541_524642Z",
+    "figure4_multi": "Records/Figure_4/multi_seeds/run_20261206T024542_779777Z",
+    "figure5_multi": "Records/Figure_5/multi_seeds/run_20261206T025151_110044Z",
+    "figure3_multi": "Records/Figure_3/multi_seeds/run_20261206T024542_775270Z"
+  },
+  "tests": {
+    "passed": 28,
+    "seconds": 14.379
+  },
+  "limitations": [
+    "Numerical agreement with the corrected original Figure 3 remains unresolved.",
+    "Figure 5 chooses alpha on the same finite grid and data used for evaluation.",
+    "Seed standard deviations are descriptive variability, not confidence intervals.",
+    "Single-seed Figure 3 and Figure 4 runs were reused after source and artifact checks."
+  ],
+  "preserved_file_counts": [
+    62,
+    112
+  ],
+  "independent_validation": {
+    "seeds": 100,
+    "sets_per_seed": 100,
+    "episodes_per_set": 10,
+    "figure4_grid_shape": [
+      100,
+      11,
+      13
+    ],
+    "figure4_max_abs_difference": 2.2737367544323206e-13,
+    "figure3_checked_residuals": 110000,
+    "figure3_max_residual": 9.999967640617058e-07,
+    "figure3_residual_max_abs_difference": 1.664640647547344e-14,
+    "lambda1_supervised_max_weight_difference": 9.944603522463902e-07,
+    "seconds": 20.929196699988097,
+    "single_multi_seed2_equal": true,
+    "shared_trajectories_equal": true
+  },
+  "results": {
+    "single": {
+      "seeds": [
+        2
+      ],
+      "figure3_mean": [
+        0.12834157662539877,
+        0.12881475825026711,
+        0.12948686131022133,
+        0.1303749978072006,
+        0.13150835615621814,
+        0.13296732351116192,
+        0.13497180126921632,
+        0.13807764837089145,
+        0.1435505013729267,
+        0.1545644596398287,
+        0.18223522564482722
+      ],
+      "figure3_std": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "figure5_best_error": [
+        0.09151780273330923,
+        0.08924118524835921,
+        0.08843906165672451,
+        0.0893647131013418,
+        0.09245742708174434,
+        0.0965857319662801,
+        0.10116264591016144,
+        0.11043913957825906,
+        0.12455304924570212,
+        0.14541197325310068,
+        0.1875594959557868
+      ],
+      "figure5_best_alpha": [
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.15,
+        0.15,
+        0.15,
+        0.1,
+        0.1,
+        0.05
+      ],
+      "figure5_minimum": {
+        "lambda_value": 0.2,
+        "alpha": 0.2,
+        "rms": 0.08843906165672451
+      },
+      "figure5_min_after_mean_minus_mean_after_min": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "multi": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "figure3_mean": [
+        0.12142506465403873,
+        0.12164545280635926,
+        0.12207681069574,
+        0.12275203371244314,
+        0.12373264264726774,
+        0.12513522537170413,
+        0.12718041541112377,
+        0.13032785392941781,
+        0.13565884617456336,
+        0.14630142307187413,
+        0.17496653596415115
+      ],
+      "figure3_std": [
+        0.008135770718027914,
+        0.008167719139235217,
+        0.008186920338573385,
+        0.008188788888696829,
+        0.008167784435422574,
+        0.008115404247545631,
+        0.008021698490917994,
+        0.007884944453085537,
+        0.007704262188657687,
+        0.007580196733676781,
+        0.00808053368859413
+      ],
+      "figure5_best_error": [
+        0.0900128812132695,
+        0.08811011436900892,
+        0.08746060227793122,
+        0.08830155671987723,
+        0.09107059912298976,
+        0.09509682544011751,
+        0.098890882609575,
+        0.10713430465916908,
+        0.12089967813809573,
+        0.1398414650837795,
+        0.18156837423438316
+      ],
+      "figure5_best_alpha": [
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.15,
+        0.15,
+        0.15,
+        0.1,
+        0.1,
+        0.05
+      ],
+      "figure5_minimum": {
+        "lambda_value": 0.2,
+        "alpha": 0.2,
+        "rms": 0.08746060227793118
+      },
+      "figure5_min_after_mean_minus_mean_after_min": [
+        4.537560847395206e-06,
+        0.0,
+        0.0,
+        0.0,
+        1.4073487947630081e-05,
+        0.00013977776323383095,
+        0.0,
+        0.0,
+        0.00013873897880622987,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "verification_scripts_sha256": {
+    "audit_batch.py": "ea9fc0a34843257f682b7b9f7f5c8ea1ddd75c68fccceaab593f2f35acd05b8c",
+    "promote_batch.py": "18ac6d49e8804929261db7a640aad823fd8dc18ca3b615824ad95cb3e8134754",
+    "run_batch.py": "a1ff3cdcc097429203c490e310e02e02e8aea5793fafadb89e95b8637c652f62"
+  },
+  "command_records_sha256": {
+    "figure3_multi.command.json": "50a9b3ad169d1034d41ee998f008c3465d44012bf5ef7cbed169d1de7061ecc9",
+    "figure4_multi.command.json": "123c66a12e53c0bb98d03e13f4a882c200477edabc592b81db877a7a535ac20b",
+    "figure5_multi.command.json": "9c0c7cbe1f62ca6b7b5a0e2935791f62c52e5dd5aa5d871cc79bec93aa3b0b05",
+    "figure5_single.command.json": "fbb29f9f55ee0e64851ec1d64d813e52b4f606ba9fa80528dacc1c53031db399"
+  },
+  "finished_utc": "2026-12-06T03:58:15.762521+00:00"
+}

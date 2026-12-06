@@ -1,0 +1,19 @@
+{
+  "status": "computed_and_structurally_validated",
+  "tests": {
+    "passed": 28,
+    "seconds": 14.379
+  },
+  "reused": [
+    "figure3_single",
+    "figure4_single"
+  ],
+  "paths": {
+    "figure3_single": "src/Figure_3/results/one_seed/run_20261130T135243_826660Z",
+    "figure4_single": "src/Figure_4/results/one_seed/run_20261205T012608_537544Z",
+    "figure5_single": "Records/Figure_5/one_seed/run_20261206T024541_524642Z",
+    "figure4_multi": "Records/Figure_4/multi_seeds/run_20261206T024542_779777Z",
+    "figure5_multi": "Records/Figure_5/multi_seeds/run_20261206T025151_110044Z",
+    "figure3_multi": "Records/Figure_3/multi_seeds/run_20261206T024542_775270Z"
+  }
+}

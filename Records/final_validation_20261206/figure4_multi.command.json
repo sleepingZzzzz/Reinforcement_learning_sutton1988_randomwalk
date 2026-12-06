@@ -1,0 +1,21 @@
+{
+  "command": [
+    "D:\\app\\anaconda\\envs\\RL_P1\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-u",
+    "D:\\project\\3_2RL\\HW\\P1\\src\\Figure_4\\Figure_4_seeds.py",
+    "--output-dir",
+    "D:\\project\\3_2RL\\HW\\P1\\Records\\Figure_4\\multi_seeds",
+    "--no-show",
+    "--full-grid"
+  ],
+  "started_utc": "2026-12-06T02:45:42.389304+00:00",
+  "exit_code": 0,
+  "seconds": 367.43117230013013,
+  "finished_utc": "2026-12-06T02:51:49.821216+00:00",
+  "runs": [
+    "Records/Figure_4/multi_seeds/run_20261206T024542_779777Z"
+  ]
+}

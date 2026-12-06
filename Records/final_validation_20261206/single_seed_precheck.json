@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "figure4_grid_points": 143,
+  "figure4_max_abs_difference": 1.3322676295501878e-15,
+  "figure3_residuals": 1100,
+  "figure3_max_independent_residual": 9.99925471645291e-07
+}

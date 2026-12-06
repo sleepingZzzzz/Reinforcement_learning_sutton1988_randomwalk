@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "method": "Direct image inspection through view_image",
+  "runs": {
+    "figure3_single": {
+      "path": "src/Figure_3/results/one_seed/run_20261130T135243_826660Z",
+      "files": {
+        "figure3.png": "2e71f8f5acc32963f097f23ad7742453e82ca99ab320fe8c99a876b3c3ee9c56"
+      },
+      "observed": "Readable axes and legends; curves, bands and heatmaps rendered without layout defects."
+    },
+    "figure4_single": {
+      "path": "src/Figure_4/results/one_seed/run_20261205T012608_537544Z",
+      "files": {
+        "figure4_full.png": "4ef5f6bef815fa42e646017e14a8a66c704e1f6afd44afb08ee9582e9cc4627f",
+        "figure4_heatmap.png": "706038d8760f7bb90c27b8eeade6b58820f08405d322b5c85a8e31debdd23c37",
+        "figure4_ylim.png": "3633795c5115ba38aa8728f7513b714e07c0affea403977b5e5ee7de4dedbe10"
+      },
+      "observed": "Readable axes and legends; curves, bands and heatmaps rendered without layout defects."
+    },
+    "figure5_single": {
+      "path": "Records/Figure_5/one_seed/run_20261206T024541_524642Z",
+      "files": {
+        "figure5.png": "1a6c0dec8e3fdb5266f4d29e88fcb05a42397e992644b8234bb038cafed6815d"
+      },
+      "observed": "Readable axes and legends; curves, bands and heatmaps rendered without layout defects."
+    },
+    "figure4_multi": {
+      "path": "Records/Figure_4/multi_seeds/run_20261206T024542_779777Z",
+      "files": {
+        "figure4_band_full.png": "c6a17e10c14ac7d8b78794e6442b9438be37b2555019c52ee2806e9cf1df537f",
+        "figure4_band_ylim.png": "c2b055d78a052976df8163c01c7daf0cdbefff2605b9970d0307482782f340d3",
+        "figure4_full.png": "3e92e5b5748a065ffd588df51c1b0454ffbabcd6920f386e32ef733e3bb53089",
+        "figure4_heatmap.png": "34af5c5a1fa94a06a4191c494f8fc0c07861992ed09d928adfebaf2a9e5ed422",
+        "figure4_ylim.png": "3b39324ddec5df3da226b349cb2892cf2c2bd51cfb9a530f221b370b0453777e",
+        "seed_sensitivity_heatmap.png": "eb1697fa9c1892fed43e310da473b7371a59579dc74aeea72c95041e965e74cf"
+      },
+      "observed": "Readable axes and legends; curves, bands and heatmaps rendered without layout defects."
+    },
+    "figure5_multi": {
+      "path": "Records/Figure_5/multi_seeds/run_20261206T025151_110044Z",
+      "files": {
+        "figure5.png": "1d0740a3183fa7d695a5e02cee258b21b9fd251271b3600b4b45a5695e6fa6f2"
+      },
+      "observed": "Readable axes and legends; curves, bands and heatmaps rendered without layout defects."
+    },
+    "figure3_multi": {
+      "path": "Records/Figure_3/multi_seeds/run_20261206T024542_775270Z",
+      "files": {
+        "figure3_mean_only.png": "c81e10807f46ad9167d3f4e530232d68ed4916506e3670e82ecdbc45ca00fa12",
+        "figure3_mean_std_full.png": "095b641531abf81f799b44f347251def7edd075fe2cb093544a5d83290a7f6c4",
+        "figure3_mean_std_ylim.png": "cecdcd72f574d5d824d383bc6ae71854076a3c4d13e055822ae82755dcccdebf"
+      },
+      "observed": "All three plots directly inspected: readable axes and legends, increasing mean curve, visible standard-deviation band, no layout defects."
+    }
+  },
+  "notes": [
+    "Figure 4 limited-range views intentionally clip high-alpha errors; full-range plots preserve them.",
+    "Figure 4 high-alpha RMS and variability are large; historical numerical arrays agree exactly.",
+    "Figure 5 displays minimum RMS over the alpha grid, selected after averaging seeds."
+  ],
+  "completed_utc": "2026-12-06T03:58:14.230160+00:00",
+  "total_images": 15
+}

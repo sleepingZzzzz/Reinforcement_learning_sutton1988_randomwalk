@@ -1,0 +1,22 @@
+{
+  "command": [
+    "D:\\app\\anaconda\\envs\\RL_P1\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-u",
+    "D:\\project\\3_2RL\\HW\\P1\\src\\Figure_5\\Figure_5_rapid.py",
+    "--output-dir",
+    "D:\\project\\3_2RL\\HW\\P1\\Records\\Figure_5\\one_seed",
+    "--no-show",
+    "--run-dir",
+    "D:\\project\\3_2RL\\HW\\P1\\src\\Figure_4\\results\\one_seed\\run_20261205T012608_537544Z"
+  ],
+  "started_utc": "2026-12-06T02:45:41.120767+00:00",
+  "exit_code": 0,
+  "seconds": 0.9008777001872659,
+  "finished_utc": "2026-12-06T02:45:42.022039+00:00",
+  "runs": [
+    "Records/Figure_5/one_seed/run_20261206T024541_524642Z"
+  ]
+}

@@ -1,0 +1,203 @@
+Output: D:\project\3_2RL\HW\P1\Records\Figure_3\multi_seeds\run_20261206T024542_775270Z
+alpha=0.03, residual_tol=1e-06, seeds=100
+seed 0 (1/100)
+elapsed=25.2s, ETA=2496.7s
+seed 1 (2/100)
+elapsed=50.3s, ETA=2464.7s
+seed 2 (3/100)
+elapsed=78.0s, ETA=2520.6s
+seed 3 (4/100)
+elapsed=103.2s, ETA=2477.3s
+seed 4 (5/100)
+elapsed=127.5s, ETA=2423.1s
+seed 5 (6/100)
+elapsed=153.0s, ETA=2397.4s
+seed 6 (7/100)
+elapsed=181.3s, ETA=2408.6s
+seed 7 (8/100)
+elapsed=207.4s, ETA=2385.5s
+seed 8 (9/100)
+elapsed=230.5s, ETA=2331.0s
+seed 9 (10/100)
+elapsed=256.8s, ETA=2311.3s
+seed 10 (11/100)
+elapsed=280.7s, ETA=2270.7s
+seed 11 (12/100)
+elapsed=303.4s, ETA=2225.2s
+seed 12 (13/100)
+elapsed=328.0s, ETA=2195.1s
+seed 13 (14/100)
+elapsed=353.7s, ETA=2173.0s
+seed 14 (15/100)
+elapsed=378.4s, ETA=2144.4s
+seed 15 (16/100)
+elapsed=403.4s, ETA=2117.8s
+seed 16 (17/100)
+elapsed=429.5s, ETA=2096.9s
+seed 17 (18/100)
+elapsed=455.1s, ETA=2073.4s
+seed 18 (19/100)
+elapsed=479.9s, ETA=2045.9s
+seed 19 (20/100)
+elapsed=506.5s, ETA=2025.9s
+seed 20 (21/100)
+elapsed=534.7s, ETA=2011.3s
+seed 21 (22/100)
+elapsed=561.8s, ETA=1991.7s
+seed 22 (23/100)
+elapsed=587.6s, ETA=1967.2s
+seed 23 (24/100)
+elapsed=612.8s, ETA=1940.5s
+seed 24 (25/100)
+elapsed=637.9s, ETA=1913.8s
+seed 25 (26/100)
+elapsed=664.0s, ETA=1889.9s
+seed 26 (27/100)
+elapsed=692.2s, ETA=1871.4s
+seed 27 (28/100)
+elapsed=717.3s, ETA=1844.4s
+seed 28 (29/100)
+elapsed=743.2s, ETA=1819.6s
+seed 29 (30/100)
+elapsed=768.5s, ETA=1793.1s
+seed 30 (31/100)
+elapsed=794.6s, ETA=1768.6s
+seed 31 (32/100)
+elapsed=820.9s, ETA=1744.5s
+seed 32 (33/100)
+elapsed=846.6s, ETA=1718.9s
+seed 33 (34/100)
+elapsed=873.0s, ETA=1694.6s
+seed 34 (35/100)
+elapsed=897.5s, ETA=1666.8s
+seed 35 (36/100)
+elapsed=925.2s, ETA=1644.9s
+seed 36 (37/100)
+elapsed=964.0s, ETA=1641.4s
+seed 37 (38/100)
+elapsed=1007.9s, ETA=1644.5s
+seed 38 (39/100)
+elapsed=1062.8s, ETA=1662.4s
+seed 39 (40/100)
+elapsed=1112.9s, ETA=1669.3s
+seed 40 (41/100)
+elapsed=1162.5s, ETA=1672.9s
+seed 41 (42/100)
+elapsed=1214.6s, ETA=1677.3s
+seed 42 (43/100)
+elapsed=1265.1s, ETA=1677.0s
+seed 43 (44/100)
+elapsed=1324.1s, ETA=1685.3s
+seed 44 (45/100)
+elapsed=1394.3s, ETA=1704.1s
+seed 45 (46/100)
+elapsed=1464.0s, ETA=1718.6s
+seed 46 (47/100)
+elapsed=1531.7s, ETA=1727.3s
+seed 47 (48/100)
+elapsed=1596.9s, ETA=1730.0s
+seed 48 (49/100)
+elapsed=1658.9s, ETA=1726.6s
+seed 49 (50/100)
+elapsed=1717.8s, ETA=1717.8s
+seed 50 (51/100)
+elapsed=1769.1s, ETA=1699.7s
+seed 51 (52/100)
+elapsed=1823.5s, ETA=1683.2s
+seed 52 (53/100)
+elapsed=1878.7s, ETA=1666.0s
+seed 53 (54/100)
+elapsed=1932.7s, ETA=1646.4s
+seed 54 (55/100)
+elapsed=1984.9s, ETA=1624.0s
+seed 55 (56/100)
+elapsed=2030.7s, ETA=1595.5s
+seed 56 (57/100)
+elapsed=2084.0s, ETA=1572.2s
+seed 57 (58/100)
+elapsed=2139.3s, ETA=1549.2s
+seed 58 (59/100)
+elapsed=2194.3s, ETA=1524.9s
+seed 59 (60/100)
+elapsed=2246.9s, ETA=1497.9s
+seed 60 (61/100)
+elapsed=2303.2s, ETA=1472.6s
+seed 61 (62/100)
+elapsed=2355.8s, ETA=1443.9s
+seed 62 (63/100)
+elapsed=2418.0s, ETA=1420.1s
+seed 63 (64/100)
+elapsed=2468.2s, ETA=1388.3s
+seed 64 (65/100)
+elapsed=2519.4s, ETA=1356.6s
+seed 65 (66/100)
+elapsed=2568.6s, ETA=1323.2s
+seed 66 (67/100)
+elapsed=2620.6s, ETA=1290.7s
+seed 67 (68/100)
+elapsed=2662.6s, ETA=1253.0s
+seed 68 (69/100)
+elapsed=2702.6s, ETA=1214.2s
+seed 69 (70/100)
+elapsed=2741.5s, ETA=1174.9s
+seed 70 (71/100)
+elapsed=2781.6s, ETA=1136.2s
+seed 71 (72/100)
+elapsed=2815.7s, ETA=1095.0s
+seed 72 (73/100)
+elapsed=2861.3s, ETA=1058.3s
+seed 73 (74/100)
+elapsed=2909.4s, ETA=1022.2s
+seed 74 (75/100)
+elapsed=2945.5s, ETA=981.8s
+seed 75 (76/100)
+elapsed=2979.1s, ETA=940.8s
+seed 76 (77/100)
+elapsed=3016.6s, ETA=901.1s
+seed 77 (78/100)
+elapsed=3068.4s, ETA=865.4s
+seed 78 (79/100)
+elapsed=3125.1s, ETA=830.7s
+seed 79 (80/100)
+elapsed=3178.4s, ETA=794.6s
+seed 80 (81/100)
+elapsed=3210.2s, ETA=753.0s
+seed 81 (82/100)
+elapsed=3240.1s, ETA=711.3s
+seed 82 (83/100)
+elapsed=3268.6s, ETA=669.5s
+seed 83 (84/100)
+elapsed=3310.1s, ETA=630.5s
+seed 84 (85/100)
+elapsed=3361.5s, ETA=593.2s
+seed 85 (86/100)
+elapsed=3412.4s, ETA=555.5s
+seed 86 (87/100)
+elapsed=3471.0s, ETA=518.7s
+seed 87 (88/100)
+elapsed=3538.4s, ETA=482.5s
+seed 88 (89/100)
+elapsed=3599.5s, ETA=444.9s
+seed 89 (90/100)
+elapsed=3667.0s, ETA=407.4s
+seed 90 (91/100)
+elapsed=3725.9s, ETA=368.5s
+seed 91 (92/100)
+elapsed=3781.4s, ETA=328.8s
+seed 92 (93/100)
+elapsed=3839.3s, ETA=289.0s
+seed 93 (94/100)
+elapsed=3906.9s, ETA=249.4s
+seed 94 (95/100)
+elapsed=3972.9s, ETA=209.1s
+seed 95 (96/100)
+elapsed=4036.7s, ETA=168.2s
+seed 96 (97/100)
+elapsed=4100.4s, ETA=126.8s
+seed 97 (98/100)
+elapsed=4162.4s, ETA=84.9s
+seed 98 (99/100)
+elapsed=4230.7s, ETA=42.7s
+seed 99 (100/100)
+elapsed=4300.8s, ETA=0.0s
+All results saved to D:\project\3_2RL\HW\P1\Records\Figure_3\multi_seeds\run_20261206T024542_775270Z
