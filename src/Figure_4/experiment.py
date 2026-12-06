@@ -167,7 +167,7 @@ def compute_full_lambda_grid(
     return L_full, E_mean_full
 
 
-def compute_full_lambda_samples(seeds, cfg, L, A, Es):
+def compute_full_lambda_samples(seeds, cfg, L, A, Es, *, training_sets_by_seed=None):
     """Complete the grid without discarding per-seed errors or recomputing rows."""
     L, A, Es = np.asarray(L), np.asarray(A), np.asarray(Es)
     check = dict(cfg, lambda_grid=L, alpha_grid=A)
@@ -179,7 +179,11 @@ def compute_full_lambda_samples(seeds, cfg, L, A, Es):
     extra = None
     if len(missing):
         extra_cfg = dict(cfg, lambda_grid=missing, alpha_grid=A)
-        extra = np.stack([run_figure4_grid(seed, extra_cfg)[2] for seed in seeds])
+        extra = np.stack([
+            run_figure4_grid(seed, extra_cfg, training_sets=training_sets_by_seed[seed])[2]
+            if training_sets_by_seed is not None else run_figure4_grid(seed, extra_cfg)[2]
+            for seed in seeds
+        ])
     completed = np.empty((len(seeds), len(full), len(A)))
     for i, lam in enumerate(full):
         match = np.flatnonzero(np.isclose(L, lam, atol=1e-9, rtol=0))

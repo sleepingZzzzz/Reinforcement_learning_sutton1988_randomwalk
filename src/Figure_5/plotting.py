@@ -18,6 +18,14 @@ def plot_figure5(
     ylim: tuple[float, float] | None = None,
 ):
     """Plot best-α error vs λ (paper-style Figure 5)."""
+    L, best_err = np.asarray(L), np.asarray(best_err)
+    if (L.ndim != 1 or not len(L) or best_err.shape != L.shape
+            or not np.all(np.isfinite(L)) or not np.all(np.isfinite(best_err))
+            or np.any(best_err < 0) or np.any((L < 0) | (L > 1))
+            or len(np.unique(L)) != len(L)):
+        raise ValueError("Invalid lambda coordinates or error curve")
+    order = np.argsort(L)
+    L, best_err = L[order], best_err[order]
     fig, ax = plt.subplots(figsize=(7.0, 4.2))
     ax.plot(L, best_err, "o-", color="black", linewidth=1.8, markersize=5)
     ax.set_xlabel(r"$\lambda$", fontsize=13)
@@ -29,3 +37,14 @@ def plot_figure5(
     ax.grid(True, alpha=0.25)
     fig.tight_layout()
     return fig
+
+
+def figure_from_arrays(data):
+    seeds = data.get("seeds")
+    if seeds is None:
+        label = "legacy aggregate; seed identities unavailable"
+    elif len(seeds) == 1:
+        label = f"seed={int(seeds[0])}"
+    else:
+        label = f"{len(seeds)} seeds; alpha selected from mean RMS"
+    return plot_figure5(data["L"], data["best_error"], title=f"Figure 5 - {label}")

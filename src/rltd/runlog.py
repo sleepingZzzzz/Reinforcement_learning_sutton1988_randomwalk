@@ -116,6 +116,9 @@ def create_experiment_run(parent: Path, cfg: dict, seeds, figure: int) -> Path:
     root = Path(__file__).resolve().parents[2]
     sources = (sorted((root / "src" / f"Figure_{figure}").glob("*.py"))
                + sorted((root / "src" / "rltd").glob("*.py")))
+    if figure == 5:
+        sources += [root / "src" / "Figure_4" / "experiment.py",
+                    root / "src" / "experiment_artifacts.py"]
     hashes = {}
     for source in sources:
         relative = source.relative_to(root)

@@ -22,7 +22,7 @@ from plotting import plot_figure3  # noqa: E402
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=SCRIPT_DIR / "config.json")
-    parser.add_argument("--output-dir", type=Path, default=SCRIPT_DIR.parents[1] / "Records" / "Figure_3" / "one_seed")
+    parser.add_argument("--output-dir", type=Path, default=SCRIPT_DIR / "results" / "one_seed")
     parser.add_argument("--no-show", action="store_true")
     args = parser.parse_args(argv)
     cfg = load_config(args.config)

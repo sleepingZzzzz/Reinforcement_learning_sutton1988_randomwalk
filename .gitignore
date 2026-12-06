@@ -59,3 +59,11 @@ Project_1_TD_Lambda.pdf
 !/src/Figure_4/results/multi_seeds/run_*/**/*.npz
 !/src/Figure_4/results/multi_seeds/run_*/**/*.png
 .figure4_test_*/
+.figure5_test_*/
+/Records/Figure_5/one_seed/
+/Records/Figure_5/multi_seeds/
+/Records/Figure_5/plots/
+!/src/Figure_5/results/one_seed/run_*/**/*.npz
+!/src/Figure_5/results/one_seed/run_*/**/*.png
+!/src/Figure_5/results/multi_seeds/run_*/**/*.npz
+!/src/Figure_5/results/multi_seeds/run_*/**/*.png

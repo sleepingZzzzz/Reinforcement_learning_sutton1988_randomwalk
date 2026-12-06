@@ -1,100 +1,80 @@
-"""experiment.py — Core Figure 5 experiment logic for TD(λ) random walk.
-
-Provides config loading, the (λ, α) grid evaluation kernel (same protocol
-as Figure 4 but with the full 11-point λ grid), and the best-α extraction
-routine that converts a Figure 4-style error matrix into the Figure 5 curve.
-"""
-
+"""Figure 5 grid validation and best-alpha extraction."""
 from __future__ import annotations
 
-import json
-import sys
 from pathlib import Path
-from typing import Tuple
-
+import sys
 import numpy as np
 
-# ---------------------------------------------------------------------------
-# Path bootstrap — add src/ to sys.path so ``import rltd`` works.
-# ---------------------------------------------------------------------------
 _SRC_ROOT = Path(__file__).resolve().parent.parent
 if str(_SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(_SRC_ROOT))
 
-import rltd  # noqa: E402
-
-_TRUE_V = rltd.true_values_B_to_F()
+from Figure_4.experiment import load_config as load_grid_config, run_figure4_grid, make_training_sets
 
 
-# ---------------------------------------------------------------------------
-# Config I/O
-# ---------------------------------------------------------------------------
-def load_config(config_path: str | Path) -> dict:
-    """Read experiment parameters from a JSON file.
+def checked_grid(L, A, E, *, full_grid=False):
+    L, A, E = np.asarray(L, dtype=float), np.asarray(A, dtype=float), np.asarray(E, dtype=float)
+    for name, values in (("lambda", L), ("alpha", A)):
+        if values.ndim != 1 or not len(values) or not np.all(np.isfinite(values)):
+            raise ValueError(f"{name} must be a nonempty finite vector")
+        if np.any(values < 0) or (name == "lambda" and np.any(values > 1)):
+            raise ValueError(f"Invalid {name} range")
+        if any(np.any(np.isclose(values[i+1:], v, atol=1e-9, rtol=0)) for i, v in enumerate(values)):
+            raise ValueError(f"Duplicate {name} coordinates")
+    if E.shape != (len(L), len(A)) or not np.all(np.isfinite(E)) or np.any(E < 0):
+        raise ValueError("RMS matrix must be finite, nonnegative and match the grid")
+    rows, cols = np.argsort(L), np.argsort(A)
+    L, A, E = L[rows], A[cols], E[np.ix_(rows, cols)]
+    if full_grid and (len(L) != 11 or not np.allclose(L, np.linspace(0, 1, 11), atol=1e-9, rtol=0)):
+        raise ValueError("Figure 5 requires all 11 lambdas; compute Figure 4 with --full-grid")
+    return L, A, E, rows, cols
 
-    Converts ``alpha_grid`` / ``lambda_grid`` to numpy arrays and derives
-    the ``seeds`` list from ``n_seeds``.
-    """
-    with open(config_path, encoding="utf-8") as f:
-        cfg = json.load(f)
 
-    cfg["alpha_grid"] = np.asarray(cfg["alpha_grid"], dtype=float)
-    cfg["lambda_grid"] = np.asarray(cfg["lambda_grid"], dtype=float)
-    cfg["seeds"] = list(range(cfg["n_seeds"]))
-
+def load_config(path):
+    cfg = load_grid_config(path)
+    checked_grid(cfg["lambda_grid"], cfg["alpha_grid"],
+                 np.zeros((len(cfg["lambda_grid"]), len(cfg["alpha_grid"]))), full_grid=True)
     return cfg
 
 
-# ---------------------------------------------------------------------------
-# Core grid experiment (single seed)
-# ---------------------------------------------------------------------------
-def run_grid(
-    seed: int, cfg: dict
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Run the Figure 4 protocol for one RNG seed (used by Figure_5.py).
-
-    Identical to Figure_4/experiment.run_figure4_grid but kept local to
-    avoid cross-folder import issues.
-
-    Returns (L, A, E) where E[i_lam, j_alpha] is the averaged RMS error.
-    """
-    rng = np.random.default_rng(seed)
-    A = np.asarray(cfg["alpha_grid"], dtype=float)
-    L = np.asarray(cfg["lambda_grid"], dtype=float)
-    w_init = float(cfg["w_init"])
-    E = np.zeros((len(L), len(A)), dtype=float)
-
-    sets = [
-        [rltd.generate_random_walk_episode(rng) for _ in range(cfg["sequences_per_set"])]
-        for _ in range(cfg["n_sets"])
-    ]
-
-    for i_lam, lam in enumerate(L):
-        for j_a, alpha in enumerate(A):
-            errs = []
-            for training_set in sets:
-                w = np.full(5, w_init, dtype=float)
-                for states, _z in training_set:
-                    w = rltd.td_lambda_on_episode(
-                        w, states, alpha=float(alpha), lam=float(lam), update="sequence",
-                    )
-                errs.append(rltd.rms_error_B_to_F(w, _TRUE_V))
-            E[i_lam, j_a] = float(np.mean(errs))
-
-    return L, A, E
+def run_grid(seed, cfg, *, training_sets=None):
+    return run_figure4_grid(seed, cfg, training_sets=training_sets)
 
 
-# ---------------------------------------------------------------------------
-# Best-α extraction (Figure 4 → Figure 5)
-# ---------------------------------------------------------------------------
-def best_alpha_curve(
-    L: np.ndarray, A: np.ndarray, E: np.ndarray
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """For each λ, find the α that minimises the mean RMS error.
+def best_alpha_curve(L, A, E):
+    L, A, E, _, _ = checked_grid(L, A, E)
+    idx = np.argmin(E, axis=1)
+    return L, A[idx], E[np.arange(len(L)), idx]
 
-    Returns (L, best_alpha, best_error).
-    """
-    best_err = np.min(E, axis=1)
-    best_idx = np.argmin(E, axis=1)
-    best_a = A[best_idx]
-    return L, best_a, best_err
+
+def derive_curve(data, *, full_grid=True):
+    """Select alpha after averaging seeds; exact ties choose the smallest alpha."""
+    mean = np.asarray(data["E_mean"])
+    L, A, mean, rows, cols = checked_grid(data["L"], data["A"], mean, full_grid=full_grid)
+    result = dict(L=L, A=A, E_mean=mean)
+    if "Es" in data:
+        samples = np.asarray(data["Es"])
+        seeds = np.asarray(data["seeds"])
+        if (seeds.ndim != 1 or not len(seeds) or not np.issubdtype(seeds.dtype, np.integer)
+                or np.any(seeds < 0) or len(np.unique(seeds)) != len(seeds)):
+            raise ValueError("Explicit unique integer seeds are required")
+        if samples.shape != (len(seeds), len(rows), len(cols)):
+            raise ValueError("Per-seed grid shape mismatch")
+        if not np.all(np.isfinite(samples)) or np.any(samples < 0):
+            raise ValueError("Invalid per-seed RMS values")
+        samples = samples[:, rows][:, :, cols]
+        if not np.allclose(samples.mean(axis=0), mean, atol=1e-12, rtol=1e-12):
+            raise ValueError("Mean does not match per-seed errors")
+        if "E_std" in data:
+            std = np.asarray(data["E_std"])
+            if std.shape != (len(rows), len(cols)) or not np.allclose(
+                    std[np.ix_(rows, cols)], samples.std(axis=0), atol=1e-12, rtol=1e-12):
+                raise ValueError("Standard deviation does not match per-seed errors")
+        result.update(Es=samples, seeds=seeds, E_std=samples.std(axis=0))
+    idx = np.argmin(mean, axis=1)
+    result.update(best_index=idx, best_alpha=A[idx], best_error=mean[np.arange(len(L)), idx])
+    result["tie_mask"] = mean == result["best_error"][:, None]
+    if "Es" in result:
+        selected = result["Es"][:, np.arange(len(L)), idx]
+        result.update(selected_seed_errors=selected, selected_seed_std=selected.std(axis=0))
+    return result

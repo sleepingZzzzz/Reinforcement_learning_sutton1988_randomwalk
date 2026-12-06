@@ -63,7 +63,35 @@ def check_statistics(data, shape):
             "Standard deviation does not match per-seed data")
 
 
+def validate_trajectories(traces, seeds, cfg):
+    require(set(traces) == {str(s) for s in seeds}, "Trajectory seed list mismatch")
+    for seed in seeds:
+        sets = traces[str(seed)]
+        require(len(sets) == cfg["n_sets"], "Training-set count mismatch")
+        for episodes in sets:
+            require(len(episodes) == cfg["sequences_per_set"], "Episode count mismatch")
+            for episode in episodes:
+                states, outcome = episode["states"], episode["outcome"]
+                require(len(states) >= 2 and states[0] == 3 and states[-1] in (0, 6),
+                        "Invalid episode endpoints")
+                require(all(isinstance(s, int) and 1 <= s <= 5 for s in states[:-1]) and
+                        all(abs(b - a) == 1 for a, b in zip(states[:-1], states[1:])) and
+                        outcome == int(states[-1] == 6), "Invalid random-walk episode")
+
+
+def validate_sources(run, meta, figure):
+    require(bool(meta.get("source_sha256")), "Missing source provenance")
+    require(f"src/Figure_{figure}/experiment.py" in meta["source_sha256"], "Wrong figure source")
+    for relative, expected in meta["source_sha256"].items():
+        source = (run / "source" / relative).resolve()
+        require(source.is_relative_to(run / "source"), "Invalid source snapshot path")
+        require(digest(source) == expected, f"Source snapshot hash mismatch: {relative}")
+
+
 def validate_run(run, figure):
+    if figure == 5:
+        from Figure_5.runner import validate_saved_run
+        return validate_saved_run(Path(run))
     run = Path(run).resolve()
     cfg = read_json(run / "config.json")
     meta = read_json(run / "metadata.json")
@@ -86,25 +114,8 @@ def validate_run(run, figure):
     require(isinstance(cfg["n_sets"], int) and cfg["n_sets"] > 0 and
             isinstance(cfg["sequences_per_set"], int) and cfg["sequences_per_set"] > 0,
             "Invalid training-set sizes")
-    require(set(traces) == {str(s) for s in seeds}, "Trajectory seed list mismatch")
-    for seed in seeds:
-        sets = traces[str(seed)]
-        require(len(sets) == cfg["n_sets"], "Training-set count mismatch")
-        for episodes in sets:
-            require(len(episodes) == cfg["sequences_per_set"], "Episode count mismatch")
-            for episode in episodes:
-                states, outcome = episode["states"], episode["outcome"]
-                require(len(states) >= 2 and states[0] == 3 and states[-1] in (0, 6),
-                        "Invalid episode endpoints")
-                require(all(isinstance(s, int) and 1 <= s <= 5 for s in states[:-1]) and
-                        all(abs(b - a) == 1 for a, b in zip(states[:-1], states[1:])) and
-                        outcome == int(states[-1] == 6), "Invalid random-walk episode")
-    require(bool(meta.get("source_sha256")), "Missing source provenance")
-    require(f"src/Figure_{figure}/experiment.py" in meta["source_sha256"], "Wrong figure source")
-    for relative, expected in meta["source_sha256"].items():
-        source = (run / "source" / relative).resolve()
-        require(source.is_relative_to(run / "source"), "Invalid source snapshot path")
-        require(digest(source) == expected, f"Source snapshot hash mismatch: {relative}")
+    validate_trajectories(traces, seeds, cfg)
+    validate_sources(run, meta, figure)
     if figure == 3:
         shape = (len(seeds), len(L), cfg["n_sets"])
         require(np.isfinite(cfg["residual_tol"]) and cfg["residual_tol"] > 0,
@@ -163,7 +174,7 @@ def redraw(figure, *, run=None, data_path=None, output=None, lambdas=None):
         run = Path(run).resolve()
         data = validate_run(run, figure)
         source = run / "artifacts.npz"
-        count = len(data["seeds"])
+        count = len(data.get("seeds", []))
     else:
         require(figure == 4, "Legacy NPZ redraw currently supports Figure 4 only")
         source = Path(data_path).resolve()
@@ -186,6 +197,8 @@ def redraw(figure, *, run=None, data_path=None, output=None, lambdas=None):
             figs["figure3"] = module.plot_figure3(
                 data["L"], data["E_mean"], data["E_std"], show_band=count > 1,
                 title=f"Figure 3 - RMS at convergence ({count} seed(s))")
+        elif figure == 5:
+            figs = {"figure5": module.figure_from_arrays(data)}
         else:
             figs = module.figures_from_arrays(data, lambdas=lambdas, seed_count=count)
         parent = Path(output) if output else ROOT / "Records" / f"Figure_{figure}" / "plots"
@@ -208,13 +221,15 @@ def promote(run, figure, *, results_root=None, plots=None):
     run = Path(run).resolve()
     data = validate_run(run, figure)
     require(run.name.startswith("run_"), "Expected an explicit run_ directory")
+    require("seeds" in data and len(data["seeds"]) > 0,
+            "Legacy data without verified seeds cannot be selected as a formal result")
     mode = "one_seed" if len(data["seeds"]) == 1 else "multi_seeds"
     root = Path(results_root).resolve() if results_root else ROOT / "src" / f"Figure_{figure}" / "results"
     parent = root / mode
     destination = parent / run.name
     require(destination == run or not destination.is_relative_to(run), "Destination is inside source run")
     original = tree_hashes(run)
-    require(any(name.endswith(".png") for name in original) or plots is not None,
+    require(any(name.endswith(".png") and "/" not in name for name in original) or plots is not None,
             "No plots; redraw the run before promotion")
     presentation = None
     if plots is not None:
@@ -264,14 +279,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     draw = commands.add_parser("redraw", help="Plot saved data without training")
-    draw.add_argument("--figure", type=int, choices=(3, 4), required=True)
+    draw.add_argument("--figure", type=int, choices=(3, 4, 5), required=True)
     source = draw.add_mutually_exclusive_group(required=True)
     source.add_argument("--run-dir", type=Path)
     source.add_argument("--data", type=Path, help="Legacy Figure 4 NPZ (redraw only)")
     draw.add_argument("--output-dir", type=Path)
     draw.add_argument("--plot-lambdas", type=float, nargs="+")
     select = commands.add_parser("promote", help="Copy a checked run and select it as final")
-    select.add_argument("--figure", type=int, choices=(3, 4), required=True)
+    select.add_argument("--figure", type=int, choices=(3, 4, 5), required=True)
     select.add_argument("--run-dir", type=Path, required=True)
     select.add_argument("--plots-dir", type=Path, help="Optional redraw to include as presentation/")
     args = parser.parse_args()
