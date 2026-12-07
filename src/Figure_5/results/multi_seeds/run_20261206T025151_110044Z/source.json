@@ -1,0 +1,25 @@
+{
+  "kind": "figure4_run",
+  "original_path": "D:\\project\\3_2RL\\HW\\P1\\Records\\Figure_4\\multi_seeds\\run_20261206T024542_779777Z",
+  "input_file": "figure5_grid.npz",
+  "original_sha256": "6cfff4dc2cba75b542c3208b937ceb82d5ab15bce822294346ecec1f957c38e5",
+  "files": {
+    "config.json": "2991473c15048b6b559432232e24aaedb6ac067ca92b935a583790b5069697c4",
+    "metadata.json": "bcca5ed620b8d740e7eb2961e33715331474c497f732454e0fe2a98b508897dc",
+    "summary.json": "fca7071886facead0ac8f861cc5b5ff4c253a7a708e073964f039639948520fe",
+    "training_sets.json": "55050bf9299ce5fb8cd55dc1bfacfb60b99abeaabdb64ed7f3666052082bc7fd",
+    "artifacts.npz": "1cd29a15df425190a6d5026d09109eb906ba4e3b53ec412bedd8795f5c3fafbd",
+    "source/src/Figure_4/__init__.py": "e17d7217d0a99f098780009c8c613c794fec9ce9822c8bd5be2e11c079d3df81",
+    "source/src/Figure_4/experiment.py": "fca5f7a50e2e88180bd30239ef9974ec628fcad69eee7b3bb30da0903b3dc7e7",
+    "source/src/Figure_4/Figure_4.py": "9d5483f302c73ebac0f9d7bd9aefac9ce339b7468830400cba1b1783f724244a",
+    "source/src/Figure_4/Figure_4_seeds.py": "bd525edad1b9a369ca58275a330282842e2082924309e2248b6096cc3fa048d8",
+    "source/src/Figure_4/plotting.py": "8fb7f296a89c0e2d2a4f7f0c6088cfabdf9139a27b2f0da514aaaa8283651769",
+    "source/src/Figure_4/runner.py": "85bfeda3084b7d0c25980c70d49d2cf2da6d4984004ca25e15e302d5d9655e07",
+    "source/src/rltd/__init__.py": "d9c12f7343fe1fe6dcdf60b0f35aab2fb6632aaa98c09b834c5b09c127b4b264",
+    "source/src/rltd/metrics.py": "8bc1749803d222816492a5dd31a97cc060f62e0536ac3cef540eca4bd22deda9",
+    "source/src/rltd/random_walk.py": "fbfd35bfbf24f32f271f470b86c2621c5b2d4ec3b927cd6883665357a29e3b68",
+    "source/src/rltd/runlog.py": "3495d3956a61006f25568a793b491388b3b3eda7a043f0e0c20aacd50fee9aaa",
+    "source/src/rltd/td_lambda.py": "3c6f4de8334d9b849c56b361c9745e8af6aeec6b6132519c0cb031cf638456ec",
+    "figure5_grid.npz": "6cfff4dc2cba75b542c3208b937ceb82d5ab15bce822294346ecec1f957c38e5"
+  }
+}
