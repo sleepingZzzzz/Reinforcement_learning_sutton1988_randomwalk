@@ -1,5 +1,7 @@
 # Sutton (1988) TD(λ): Random-Walk Replication
 
+Read the [reproduction report (PDF)](report/report.pdf) or its [LaTeX source](report/report.tex).
+
 This project studies how the trace parameter λ, learning rate α, and update schedule affect prediction error in the bounded random-walk experiments from [Sutton (1988), *Learning to Predict by the Methods of Temporal Differences*](https://doi.org/10.1007/BF00115009).
 
 It implements the experiments associated with Figures 3–5, records single-seed and 100-seed results, and checks the numerical calculations independently. Figure 3 follows the increasing trend of the paper's corrected figure, but its absolute RMS values remain lower. The cause of that discrepancy is unresolved.
@@ -151,9 +153,40 @@ The suite covers update rules, convergence failure states, independent fixed poi
 
 ## Reports and historical material
 
-A revised report has not yet been written. The intended format is the existing [NeurIPS 2026 template](Formatting_Instructions_For_NeurIPS_2026/neurips_2026.tex); the template is not a completed report.
+The [reproduction report](report/report.pdf) presents the selected results, experimental protocols, numerical validation, and remaining limitations. It uses the NeurIPS 2026 preprint style; this formatting does not imply submission, acceptance, or publication. The manuscript entrypoint is [report.tex](report/report.tex). The original [template example](report/neurips_2026.tex), style file, and checklist remain available as reference material.
 
-The old course-report PDFs and paper-reference images are retained locally as archival material and are excluded by the current Git rules. The old report source has an editorial correction notice; its existing PDFs have not been rebuilt. They should not be used as the current experiment specification or as evidence of a publication.
+The report uses the selected plots under `src/Figure_N/results/` and the attributed [corrected Sutton Figure 3](report/assets/sutton_1988_corrected_figure3.png). These inputs must accompany the source. The [independent audit arrays](Records/final_validation_20261206/independent_audit_arrays.npz) supplement the validation manifest.
 
-The scripts do not require those PDFs, reference images, or historical notebooks. `Records/` contains both historical material and working runs; the selected result indexes and validation records above identify the current evidence.
+### Build the report
+
+With an existing LaTeX installation providing `latexmk` and `pdflatex`, run this from the repository root:
+
+```powershell
+latexmk -cd -pdf -interaction=nonstopmode -halt-on-error -outdir=out report/report.tex
+```
+
+This writes the compiled PDF and intermediate files to `report/out/`, which is ignored by Git. After a successful build and visual review, refresh the stable PDF entrypoint:
+
+```powershell
+Copy-Item -LiteralPath report/out/report.pdf -Destination report/report.pdf
+```
+
+The final PDF is included explicitly; build logs, extracted text, and page previews remain local. Building the report does not run any experiments.
+
+### Repository map
+
+| Location | Purpose |
+|---|---|
+| `src/rltd/` | Shared random-walk environment, TD updates, metrics, and run logging |
+| `src/Figure_3/`, `src/Figure_4/`, `src/Figure_5/` | Experiment entrypoints, configuration, plotting, and selected results |
+| `src/experiment_artifacts.py` | Validate, redraw, and promote explicit saved runs |
+| `tests/` | Small regression tests |
+| `report/` | Current manuscript, reviewed PDF, template files, and required reference image |
+| `Records/` | Historical notebooks and experiment records, plus local working runs |
+| `Records/final_validation_20261206/` | Records and scripts from the completed validation campaign |
+| `pitfall.md` | Analysis notes and the evidence limits of historical explanations |
+
+The validation batch scripts preserve the completed campaign and are not general quick-start entrypoints. Historical notebooks may depend on `Records/rltd/`. Source snapshots and copied inputs inside selected runs are retained for provenance and hash validation, even where they duplicate current code or upstream data.
+
+The root-level `report.pdf`, old course-report directories, submission copies, and unused reference images remain local archival material excluded by the current Git rules. The old PDFs have not been rebuilt and are not the current report. Historical files are preserved; the selected result indexes and `report/report.pdf` identify the current deliverables.
 

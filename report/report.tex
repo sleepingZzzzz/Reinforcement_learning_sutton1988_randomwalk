@@ -1,0 +1,339 @@
+% Reproduction report based on the selected and validated December 2026 runs.
+% Compile from this directory: latexmk -pdf -outdir=out report.tex
+\documentclass{article}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{placeins}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Replicating Sutton (1988): TD(lambda) on the Random Walk},
+  pdfauthor={Xiangyun Xiao},
+  pdfsubject={Experimental reproduction report}
+}
+
+\newcommand{\fthreerun}{../src/Figure_3/results/multi_seeds/run_20261206T024542_775270Z}
+\newcommand{\ffourrun}{../src/Figure_4/results/multi_seeds/run_20261206T024542_779777Z}
+\newcommand{\ffiverun}{../src/Figure_5/results/multi_seeds/run_20261206T025151_110044Z}
+
+\title{Replicating Sutton (1988): TD($\lambda$) on the Random Walk}
+\author{%
+  Xiangyun Xiao\\
+  South China University of Technology\\
+  \texttt{xiaoxy79@gmail.com}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report reproduces the bounded random-walk experiments associated with Figures~3--5 of Sutton (1988), distinguishing repeated training-set updates, single-pass episode updates, and learning-rate selection. Each seed supplies 100 training sets of 10 episodes, with a separate fit for each set; results are reported for seed~2 and seeds~0--99. Across 100 seeds, repeated-presentation mean RMS error increases from 0.121425 at $\lambda=0$ to 0.174967 at $\lambda=1$. Under single presentation, selecting the learning rate from the mean error surface yields a minimum RMS of 0.087461 at $\lambda=0.2$ and $\alpha=0.2$. Independent forward-return calculations verify all 110,000 saved convergence residuals and reproduce the 14,300 single-pass grid values to within $2.3\times10^{-13}$ RMS. The repeated-presentation curve follows the trend of Sutton's corrected figure but remains numerically lower. The report documents this unresolved discrepancy, the scope of the numerical checks, and the limitations of selecting parameters on the evaluation data.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Temporal-difference (TD) learning improves predictions using differences between successive predictions, before the final outcome is available. In the weather example of \citet{Sut88}, observations arriving during the week refine predictions about the same future event, Saturday's weather. This differs from separately predicting each next day's weather: the intermediate observations concern a common, not-yet-observed outcome. Eligibility traces distribute each TD error across previously visited states; the parameter $\lambda$ controls their decay \citep{SB18}.
+
+Sutton's bounded random walk provides a small setting in which learning rules, update schedules, and evaluation choices can be examined directly. The experiments associated with his Figures~3--5 ask three related questions: how $\lambda$ affects error after repeated presentations of a fixed dataset, how $\lambda$ and the learning rate $\alpha$ affect error after one presentation, and which $\lambda$ performs best when $\alpha$ is selected from a grid. The corrected Figure~3 in the erratum is the reference for the first question.
+
+This individual project implements these protocols and reports both single-seed and 100-seed results. Its contribution is an explicit experimental specification, traceable numerical artifacts, and checks against independent calculations. It introduces no new learning algorithm. Throughout the report, \emph{Experiment~1, 2, and 3} refer to the tasks associated with \emph{Sutton's Figures~3, 4, and 5}; figure numbers without that qualifier refer to this report.
+
+\Needspace{12\baselineskip}
+\section{Task, learning rules, and experimental protocol}
+\label{sec:methods}
+
+\subsection{Random walk and error aggregation}
+
+The environment consists of seven states $A,\ldots,G$. Every episode starts at $D$, moves to either neighbor with equal probability, and ends at $A$ or $G$, with outcome $z=0$ or $z=1$, respectively. For nonterminal states $B,\ldots,F$, the one-hot feature vector $x(s)\in\mathbb{R}^5$ gives prediction $P_w(s)=w^\top x(s)$. Boundary predictions are fixed at $P_w(A)=0$ and $P_w(G)=1$. The target values are $v^*(B,\ldots,F)=[1,2,3,4,5]/6$.
+
+Each seed $s$ generates $K=100$ training sets, each containing 10 episodes. Each set and parameter combination starts from a separate vector $w_0=0.5\mathbf{1}$. Within a seed, all parameter combinations use the same generated trajectories. The saved trajectories also match across Experiments~1 and~2 for matching seeds. Increasing the number of sets therefore adds independently fitted predictions to the average; it does not give any one fit more than 10 distinct episodes.
+
+For parameters $\theta$ (either $\lambda$ or $(\lambda,\alpha)$) and a seed set $\mathcal S$ of size $S$, the reported errors are
+\begin{align}
+r_{s,k}(\theta)
+  &=\sqrt{\frac{1}{5}\sum_{j=1}^{5}
+      \left(w_{s,k,j}(\theta)-\frac{j}{6}\right)^2}, \label{eq:rms}\\
+E_s(\theta)&=\frac{1}{K}\sum_{k=1}^{K}r_{s,k}(\theta),
+& \overline E(\theta)&=\frac{1}{S}\sum_{s\in\mathcal S}E_s(\theta).
+\label{eq:aggregation}
+\end{align}
+Thus the square root is taken \emph{before} averaging over sets. Pooling squared errors over all sets and then taking a square root would be a different metric. The single-seed setting uses $\mathcal S=\{2\}$; the multi-seed setting uses $\mathcal S=\{0,\ldots,99\}$. Seed~2 is included in the multi-seed experiment, not an additional independent sample.
+
+Where shown, bands use the descriptive standard deviation
+\begin{equation}
+\sigma_E(\theta)=
+\sqrt{\frac{1}{S}\sum_{s\in\mathcal S}
+          \left(E_s(\theta)-\overline E(\theta)\right)^2}.
+\label{eq:std}
+\end{equation}
+These are standard deviations across seed-level means, not confidence intervals or standard errors. The original paper averaged 100 training sets; our multi-seed aggregate averages 10,000 sets. Its discussion of standard errors cannot be directly compared with the bands defined in Equation~\eqref{eq:std}.
+
+\subsection{Accumulating traces and update schedules}
+
+For an episode $(s_1,\ldots,s_{T+1})$ ending at a terminal state, define
+\begin{equation}
+\delta_t(w)=P_w(s_{t+1})-P_w(s_t),\qquad
+e_t=\lambda e_{t-1}+x(s_t),\qquad e_0=0.
+\label{eq:td}
+\end{equation}
+Traces reset at the start of every episode. This undiscounted terminal-outcome formulation uses the boundary predictions above; it does not add a second terminal reward. Following the accumulating-trace form in \citet{Sut88}, an episode contributes the unscaled update
+\begin{equation}
+u_\tau(w;\lambda)=\sum_{t=1}^{T}\delta_t(w)e_t.
+\label{eq:episode}
+\end{equation}
+The weights used inside this sum remain fixed. The two training protocols differ in when that increment is applied.
+
+\paragraph{Experiment 1: repeated presentations.}
+For a training set $\mathcal D$ of 10 episodes, one epoch applies
+\begin{equation}
+g_{\mathcal D}(w;\lambda)=\sum_{\tau\in\mathcal D}u_\tau(w;\lambda),
+\qquad
+w\leftarrow w+\alpha g_{\mathcal D}(w;\lambda).
+\label{eq:batch}
+\end{equation}
+All predictions in an epoch use the same weights. The same set is then repeated, without generating new trajectories. Convergence requires
+\begin{equation}
+\left\|g_{\mathcal D}(w;\lambda)\right\|_\infty<10^{-6}
+\label{eq:residual}
+\end{equation}
+at the returned weights. This residual is a sum over the training set, not an average over episodes or transitions, and is not multiplied by $\alpha$. A small learning rate therefore cannot alone satisfy the criterion. The initial learning rate is 0.03, with a limit of 10,000 attempted updates and step-size safeguards detailed in Appendix~\ref{app:safeguards}. Failures have explicit statuses and are not silently removed from the average.
+
+\paragraph{Experiment 2: single presentation.}
+Starting from $w_0$ for each set and grid point, apply
+$w\leftarrow w+\alpha u_\tau(w;\lambda)$ after each episode, updating the weights used by the next episode. Evaluate RMS after the tenth episode. This is a per-episode update with weights frozen within each episode, not an online update after every transition.
+
+\paragraph{Experiment 3: learning-rate selection.}
+Compute the same single-pass protocol on the full grid and select
+\begin{equation}
+\alpha^*(\lambda)=\mathop{\arg\min}_{\alpha\in\mathcal A}
+                        \overline E(\lambda,\alpha),
+\qquad
+E_{\mathrm{best}}(\lambda)
+   =\overline E\bigl(\lambda,\alpha^*(\lambda)\bigr).
+\label{eq:selection}
+\end{equation}
+The smallest $\alpha$ resolves exact ties. Averaging precedes selection: selecting a separate optimum for each seed and then averaging would answer a different question. Both reported Experiment~3 runs are derived from the corresponding saved Experiment~2 full grids, without retraining.
+
+\begin{table}[htbp]
+\caption{Protocol summary. All runs use 100 sets per seed, 10 episodes per set, and initial weights 0.5. The learning-rate grid is $\mathcal A=\{0,0.05,\ldots,0.60\}$.}
+\label{tab:protocol}
+\centering
+\small
+\begin{tabular}{@{}p{0.17\linewidth}p{0.34\linewidth}p{0.41\linewidth}@{}}
+\toprule
+Experiment & Presentation and update & Grid and evaluation \\
+\midrule
+1 (Sutton Fig.~3) & Repeat fixed set; update after set & $\lambda=0,0.1,\ldots,1$; RMS at verified convergence \\
+2 (Sutton Fig.~4) & One pass; update after episode & $\lambda\in\{0,0.1,0.3,0.5,0.7,0.8,0.9,1\}$; 13 $\alpha$ values; RMS after 10 episodes \\
+3 (Sutton Fig.~5) & Reuse full single-pass grid & $\lambda=0,0.1,\ldots,1$; same 13 $\alpha$ values; minimize mean RMS over $\alpha$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The full-grid supplement adds $\lambda=0.2,0.4,0.6$ to Experiment~2 using the same trajectories. These explicit grid and stopping choices, together with the additional seed aggregation, specify this implementation; they are not a claim to recover the original random draws or every numerical detail of the 1988 implementation.
+
+\FloatBarrier
+\section{Results}
+\label{sec:results}
+
+All project plots below come from the selected final runs. The single-seed runs for Experiments~1 and~2 were retained after validation; the 100-seed runs were recomputed on 6 December 2026. Experiment~3 was derived for both settings. Table~\ref{tab:results} gives numerical anchors, and Appendix~\ref{app:artifacts} identifies the exact runs.
+
+\begin{table}[H]
+\caption{Selected project measurements. Multi-seed entries average seeds 0--99; the single-seed column uses seed~2. No entry is a digitized value from Sutton's figures.}
+\label{tab:results}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Measurement & Seed 2 & 100-seed mean \\
+\midrule
+Experiment 1, $\lambda=0$ & 0.128342 & 0.121425 \\
+Experiment 1, $\lambda=1$ & 0.182235 & 0.174967 \\
+Experiment 3, minimum grid-selected RMS & 0.088439 & 0.087461 \\
+Experiment 3, minimizing $(\lambda,\alpha)$ & $(0.2,0.2)$ & $(0.2,0.2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Needspace{0.42\textheight}
+\subsection{Repeated presentations: matching trend, different error levels}
+
+Figure~\ref{fig:convergence} shows increasing mean RMS across the tested $\lambda$ values, with a steeper rise near 1. The endpoint standard deviations across seed means are 0.008136 at $\lambda=0$ and 0.008081 at $\lambda=1$. The trend agrees with the corrected reference, while the project errors are visibly lower. We do not infer exact reference values from the scanned plot.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.60\linewidth}
+\centering
+\includegraphics[width=\linewidth]{\fthreerun/figure3_mean_std_full.png}
+\end{minipage}\hfill
+\begin{minipage}{0.37\linewidth}
+\centering
+\includegraphics[width=\linewidth]{assets/sutton_1988_corrected_figure3.png}
+\end{minipage}
+\caption{Experiment~1. Left: project mean RMS and one standard deviation across 100 seed-level means. The horizontal $\lambda=1$ reference uses the same run, not a separately executed baseline. Right: corrected Figure~3 from Sutton's erratum \citep{Sut88}. The panels use different vertical-axis ranges; similar shapes do not imply equal errors.}
+\label{fig:convergence}
+\end{figure}
+
+\Needspace{0.47\textheight}
+\subsection{Single presentation: learning-rate sensitivity}
+
+Figure~\ref{fig:singlepass} shows that the effective learning rate depends on $\lambda$. Intermediate values of $\alpha$ improve upon the initialization, whereas larger values can produce very large RMS errors. At $\lambda=0$ and $\alpha=0.6$, the mean reaches 13.015573 and the standard deviation reaches 30.261423. These values are retained in the saved arrays. The limited-axis view exposes the low-error region; the full-range view in Appendix~\ref{app:fullrange} makes the high-error region visible. Large errors are consistent with unstable updates at these settings, but these measurements alone do not isolate their cause.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{\ffourrun/figure4_band_ylim.png}
+\caption{Experiment~2: RMS after one presentation of 10 episodes per set, averaged over 100 sets per seed and then 100 seeds. Selected $\lambda$ values are shown. Bands are one standard deviation across seed means, with the lower boundary clipped at zero for display. The axis limit hides high-error values without changing the data. The $\lambda=1$ curve is the corresponding TD(1) setting.}
+\label{fig:singlepass}
+\end{figure}
+
+\Needspace{0.47\textheight}
+\subsection{Selecting the learning rate from the mean surface}
+
+The minimum in Figure~\ref{fig:selection} occurs at $\lambda=0.2$, $\alpha=0.2$ for both seed settings. This supports the qualitative pattern of an intermediate-$\lambda$ optimum reported for Sutton's Figure~5, whose best value was described as near 0.3 \citep{Sut88}; it is not an exact match of the optimum or error scale. In the multi-seed run, the mean at $\lambda=0.3$ is 0.088302, compared with 0.087461 at $\lambda=0.2$. We report this observed grid ordering without claiming that the nearby settings are statistically distinguishable.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{\ffiverun/figure5.png}
+\caption{Experiment~3: the minimum mean RMS over the 13 tested learning rates for each $\lambda$. Learning rates are selected after seed averaging, as in Equation~\eqref{eq:selection}. The curve is derived from the full 11-by-13 single-pass grid and uses the same samples for selection and evaluation.}
+\label{fig:selection}
+\end{figure}
+
+\FloatBarrier
+\section{Implementation and numerical validation}
+\label{sec:validation}
+
+The validation campaign checks consistency between the stated update rules and the saved calculations. Table~\ref{tab:validation} summarizes the completed checks. The forward-return audit constructs episode updates independently of the backward-trace implementation, while using the same recorded trajectories and task definition. It therefore checks numerical implementation agreement, not agreement with unknown original training data.
+
+\begin{table}[htbp]
+\caption{Completed validation recorded on 6 December 2026. Differences are measured against the saved project outputs.}
+\label{tab:validation}
+\centering
+\small
+\begin{tabular}{@{}p{0.31\linewidth}p{0.61\linewidth}@{}}
+\toprule
+Check & Result and scope \\
+\midrule
+Regression tests & 28 tests passed, covering update rules, convergence states, grid alignment, selection, and artifact validation. \\
+Experiment 1 residuals & All $100\times11\times100=110{,}000$ independently calculated residual norms were below $10^{-6}$; maximum $9.99997\times10^{-7}$. \\
+Experiment 1, $\lambda=1$ & Maximum weight difference from the visit-weighted supervised fixed point: $9.94\times10^{-7}$. \\
+Experiment 2 replay & All $100\times11\times13=14{,}300$ full-grid values checked; maximum absolute RMS difference $2.27\times10^{-13}$. \\
+Matched-seed checks & In Experiments~1 and~2, seed~2 outputs agree exactly between single- and multi-seed runs; trajectories also match across these experiments. \\
+Experiment 3 provenance & Derived values and input hashes validated; required Experiment~2 inputs are copied into each derived run. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Stopping-rule diagnostic.}
+The earlier stopping rule used an $\alpha$-scaled update, which can be small even when the unscaled residual is large. A saved tiny-$\alpha$ case stops after one update under that rule with a residual of approximately 0.5; the residual-based version correctly does not declare convergence within its three-update diagnostic budget. This establishes a genuine false-stopping mechanism.
+
+Its importance for the paper discrepancy is a separate question. A paired audit of 96 cases (seeds 2 and 7, 12 sets per seed, and four $\lambda$ values) found a maximum old/new RMS difference of $1.96\times10^{-5}$ under the tested default settings. All revised cases converged, with a maximum weight difference of $4.66\times10^{-7}$ from direct fixed-point solutions. Thus the correction improves the stopping criterion but does not explain the substantially larger discrepancy with Sutton's corrected plot on this evidence.
+
+These checks do not constitute a general convergence proof, an independent recovery of Sutton's data, or a validation of every possible configuration. They support the recorded runs under the definitions in Section~\ref{sec:methods}.
+
+\FloatBarrier
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+\paragraph{Reproduction outcome.}
+The selected runs recover the increasing repeated-presentation trend, sensitivity to the learning rate after one presentation, and an intermediate-$\lambda$ grid optimum. Quantitative agreement is incomplete: the repeated-presentation errors remain lower than the corrected reference, and the single-pass best-$\lambda$ location and error levels are not identical to those reported by Sutton. The original random draws were not recovered, so a sample-matched comparison is unavailable. PRNG, hardware, and environment differences remain untested explanations rather than established causes.
+
+\paragraph{What multiple seeds establish.}
+The 100-seed sweep describes variability under this implementation and generator. Reusing trajectories across parameters makes their comparisons paired; it does not provide additional data to any individual fit. Nor does averaging more seeds remove a possible systematic protocol mismatch. The reported standard deviations are descriptive, and no significance claim is made for the difference between neighboring $\lambda$ values.
+
+\paragraph{Selection and stability.}
+Experiment~3 selects and evaluates $\alpha$ on the same samples. Its minimum is a descriptive optimum on a finite grid, not a held-out prediction estimate or a continuous-parameter optimum. Likewise, high-$\alpha$ errors in Experiment~2 demonstrate sensitivity for the tested runs; they do not establish which trajectory features cause the outliers. Claims about alternative trace rules or online updates are excluded because the available historical evidence does not provide controlled ablations.
+
+\paragraph{Reproducibility scope.}
+The selected runs preserve configuration, arrays, source snapshots, and trajectories for inspection and replay. The Windows Conda environment was used successfully, but not all dependencies are pinned and a clean rebuild has not been validated. Appendix~\ref{app:artifacts} provides artifact locations and a minimal saved-input command; historical development notes remain in the repository.
+
+\section{Conclusion}
+
+The three TD($\lambda$) protocols reproduce broad trends in Sutton's experiments, with unresolved numerical differences. Independent checks support the saved convergence residuals and single-pass error grid. The contribution is a reproducible experimental specification and a traceable set of results whose verified properties and remaining limitations are explicit.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\bibitem[Sutton(1988)]{Sut88}
+Richard S. Sutton.
+\newblock Learning to predict by the methods of temporal differences.
+\newblock \emph{Machine Learning}, 3:9--44, 1988.
+\newblock \url{https://doi.org/10.1007/BF00115009}.
+\newblock The corrected Figure~3 is taken from the erratum appended to the project reference copy.
+
+\bibitem[Sutton and Barto(2018)]{SB18}
+Richard S. Sutton and Andrew G. Barto.
+\newblock \emph{Reinforcement Learning: An Introduction}.
+\newblock MIT Press, second edition, 2018.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\section{Numerical safeguards for repeated presentations}
+\label{app:safeguards}
+
+The initial $\alpha$ is 0.03. After an attempted update, non-finite weights or increments produce a numerical-error status. If any absolute weight exceeds 10, the implementation restarts that fit at $0.5\mathbf{1}$, halves $\alpha$, resets its update-size monitor, and continues on the same training set. Attempted updates, including those preceding restarts, count toward the 10,000-update budget.
+
+A second safeguard monitors the infinity norm of the attempted increment. If that norm exceeds 0.999 times the preceding norm for 20 consecutive checks, $\alpha$ is halved and the counter reset; otherwise a sufficient decrease resets the counter. This heuristic affects the iteration path, not the residual definition. Convergence is accepted only through Equation~\eqref{eq:residual}; maximum-epoch termination, non-finite arithmetic, and step-size underflow retain distinct failure statuses. The formal Experiment~1 runs passed the residual criterion for every saved fit.
+
+\section{Full-range single-pass results}
+\label{app:fullrange}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{\ffourrun/figure4_band_full.png}
+\caption{Full-range counterpart of Figure~\ref{fig:singlepass}, from the same saved arrays. The large mean and standard deviation at high $\alpha$ are retained. Lower band clipping at zero is solely a plotting convention.}
+\label{fig:fullrange}
+\end{figure}
+
+\section{Artifacts and execution}
+\label{app:artifacts}
+
+Each selected index is stored at
+\path{src/Figure_N/results/MODE/final.json},
+where $N=3,4,5$ corresponds to Experiments~1, 2, and 3, and
+\path{MODE} is \path{one_seed} or \path{multi_seeds}.
+It identifies a run directory and hashes its files. The exact directories are listed in Table~\ref{tab:runs}. Old flat images outside these run directories are not used as project results in this report.
+
+\begin{table}[H]
+\caption{Selected run identifiers under the corresponding figure and mode directories. Single-seed Experiments~1 and~2 were reused after validation.}
+\label{tab:runs}
+\centering
+\scriptsize
+\begin{tabular}{@{}lp{0.40\linewidth}p{0.40\linewidth}@{}}
+\toprule
+Experiment & Single seed & Multiple seeds \\
+\midrule
+1 & \nolinkurl{run_20261130T135243_826660Z} & \nolinkurl{run_20261206T024542_775270Z} \\
+2 & \nolinkurl{run_20261205T012608_537544Z} & \nolinkurl{run_20261206T024542_779777Z} \\
+3 & \nolinkurl{run_20261206T024541_524642Z} & \nolinkurl{run_20261206T025151_110044Z} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main numerical evidence is in \path{artifacts.npz}, \path{config.json}, and \path{summary.json}. Experiment~1 also records final weights, residuals, epochs, learning-rate backoffs, and statuses; Experiments~1 and~2 save generated trajectories. The full Experiment~2 grid is stored in \path{figure5_grid.npz}. Derived Experiment~3 runs preserve their required inputs under \path{input/} and their lineage in \path{source.json}. The validation, plot-review, and promotion manifests are under \path{Records/final_validation_20261206/}. The smaller stopping-rule study is under \path{src/Figure_3/results/diagnostics/convergence_audit_20261130/}.
+
+Run metadata records Windows, Python 3.12.13, and NumPy 2.4.3 in the existing \path{RL_P1} Conda environment. The generator uses \path{numpy.random.default_rng(seed)} and one uniform draw per left/right transition. From the repository root, the following PowerShell command derives Experiment~3 from the selected single-seed full grid without training:
+\begin{quote}
+\small
+\begin{verbatim}
+$runArgs = @(
+  '-B', '-X', 'utf8',
+  'src/Figure_5/Figure_5_rapid.py',
+  '--final-index', 'src/Figure_4/results/one_seed/final.json',
+  '--output-dir', 'Records/Figure_5/one_seed', '--no-show'
+)
+conda run -n RL_P1 --no-capture-output python @runArgs
+\end{verbatim}
+\end{quote}
+The required full Experiment~2 run must be present. To produce a new full grid, use \path{src/Figure_4/Figure_4.py} or \path{src/Figure_4/Figure_4_seeds.py} with \path{--full-grid}, an explicit \path{--output-dir}, and \path{--no-show}; then pass its printed run directory to the rapid entrypoint via \path{--run-dir}. An eight-$\lambda$ base grid is insufficient, and the rapid entrypoint does not silently compute missing rows. Without an explicit output directory, experiment entrypoints create timestamped runs under \path{src/Figure_N/results/}; they do not automatically update the selected final index.
+
+\end{document}

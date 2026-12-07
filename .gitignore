@@ -67,3 +67,11 @@ Project_1_TD_Lambda.pdf
 !/src/Figure_5/results/one_seed/run_*/**/*.png
 !/src/Figure_5/results/multi_seeds/run_*/**/*.npz
 !/src/Figure_5/results/multi_seeds/run_*/**/*.png
+
+# Report build files stay local; the reviewed PDF and required image are shared.
+/report/out/
+!/report/report.pdf
+!/report/assets/sutton_1988_corrected_figure3.png
+
+# Preserve the independent numerical audit alongside its validation manifest.
+!/Records/final_validation_20261206/independent_audit_arrays.npz
