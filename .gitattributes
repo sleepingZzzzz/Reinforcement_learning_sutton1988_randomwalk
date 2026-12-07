@@ -1,0 +1,4 @@
+# Archived runs contain byte-level hashes for data, sources, and copied inputs.
+# Preserve their original line endings when adding files and checking them out.
+/src/Figure_[345]/results/one_seed/run_*/** -text
+/src/Figure_[345]/results/multi_seeds/run_*/** -text
